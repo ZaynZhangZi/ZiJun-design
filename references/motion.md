@@ -17,22 +17,54 @@
 | Page Transition | 建立页面或主要场景变更 | 300–550 ms，避免强制等待。常用工作场景可缩短或直接切换 |
 | Shared Element Transition | 连接列表或缩略图与详情中的同一对象 | 约 260–420 ms，延续位置、比例和辨识特征 |
 | Icon Morphing | 说明同一控件的形态变化 | 通常 140–240 ms，光学中心稳定，停在清晰终态。[图标规范](iconography.md) |
-| Scroll Storytelling | 逐段呈现产品、证据与细节 | 由阅读和滚动决定进度，段落可跳转，向上滚动能看到原有状态 |
+| Scroll-linked Motion | 随滚动解释步骤、对象或内容的关系 | 由滚动决定进度，支持跳转与反向滚动，静态内容仍完整 |
 | Spatial Transition | 表达前后层或焦点深度变化 | 约 200–350 ms，谨慎搭配轻缩放、边界和背景退让，保留视觉锚点 |
 | Loading Feedback | 表明系统等待、确定进度或完成 | 反馈及时，循环低干扰。实际进度可知时显示真实进度，等待结束后立刻更新 |
 
 ## 变化方式
 
-- 淡入和淡出用于强调层级变化。重要文字和操作尽早达到可读状态，避免深色背景上的低对比半透明文字长时间停留。
+- 淡入和淡出可强调层级变化。重要文字、焦点与操作保持可感知，避免因透明度变化而延后可读时间。
 - 位移来自合理的来源位置或操作方向。短距离的进入可结合减速，退出稍快。缩放只用于说明层级或对象关系，短控件通常以约 2–4% 的视觉变化为起点。
 - 弹性适合轻反馈，回弹幅度接近自然缓冲。方向反转、关闭或重复点击时，从当前状态接续并向最新结果过渡。
-- 视差、空间焦点迁移和产品局部放大用于显出结构或过程。同一时段只安排一个主动作，正文、关键控件和焦点应保持稳定。
-- 错峰显现按阅读顺序用于短序列。图标变形、装饰动画和骨架等待各有停止条件。持续运动仅用于真实进度、媒体播放或明确的活动状态。
+- 视差、焦点迁移和对象局部放大可用于解释结构或过程。同一时段只安排一个主动作，正文、关键控件和焦点应保持稳定。
+- 错峰显现按阅读顺序用于短序列。图标变形、装饰动画和骨架等待各有停止条件。持续运动用于明确的进行中状态，等待结束后及时停止。
+
+## Tailwind CSS 与 GSAP 实现
+
+- **Tailwind CSS** 定义默认、悬停、按压、键盘焦点、选中和禁用等状态。微交互优先使用 `transition-colors` 等明确的过渡属性，并用 `motion-safe:` 启用过渡或用 `motion-reduce:transition-none` 关闭过渡。保持静态状态样式即时可用。[Tailwind CSS 过渡属性](https://tailwindcss.com/docs/transition-property)
+- **GSAP** 用于进出场、面板切换、共享元素和多元素时序。单一变化可用 tween，多阶段变化可用 `gsap.timeline()`。优先驱动 `transform` 和 `opacity`，并为同一元素的同一属性指定单一驱动方。需要布局动画时检查重排及滚动影响。
+- 有明确用途时用 GSAP 的 `ScrollTrigger` 做滚动触发或联动。配置明确起止点，保留自然滚动和章节定位，并检查反向滚动、短视窗与窄屏。固定舞台或视差在减少动态效果时采用正常文档流中的静态布局。[GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/)
+- 页面离开、组件卸载或条件变化时，清理对应的 tween、时间线、滚动触发器和监听。快速切换时从当前画面接续到最新状态。业务状态、键盘焦点和关键信息按交互时机更新，无需等待动画回调。[GSAP 媒体条件与清理](https://gsap.com/docs/v3/GSAP/gsap.matchMedia%28%29/)
+
+下面用 Tailwind CSS 提供按钮的颜色反馈，用 GSAP 对已打开的面板做短位移。面板基础样式可见。将面板插入后调用 `mountPanelMotion(panel)`，在面板移除时调用返回的清理函数。
+
+```html
+<button
+  type="button"
+  class="rounded-xl bg-[var(--zj-surface)] px-4 py-2 text-[color:var(--zj-text)] hover:bg-[var(--zj-surface-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--zj-focus)] motion-safe:transition-colors motion-safe:duration-150"
+>
+  查看详情
+</button>
+```
+
+```js
+import { gsap } from "gsap"
+
+export function mountPanelMotion(panel) {
+  const media = gsap.matchMedia()
+
+  media.add("(prefers-reduced-motion: no-preference)", () => {
+    gsap.from(panel, { y: 8, duration: 0.24, ease: "power2.out" })
+  })
+
+  return () => media.revert()
+}
+```
 
 ## 减少动态效果
 
-为使用减少动态效果偏好的用户提供即时切换或短淡入。替换滚动联动的大位移、视差、弹跳及空间缩放，保留同等信息、状态提示和操作。带有大幅移动的品牌内容提供静态视图或可略过路径。关键说明同步可读，避免依赖闪动或运动方向传达。
+读取 `prefers-reduced-motion`。减少动态效果时，使用即时切换或轻微淡入，并保留同等信息、状态提示、操作和焦点路径。停用大位移、视差、弹跳和缩放，滚动场景回到完整的静态内容。基础布局与关键控件在动效初始化之前即可阅读和使用。
 
 ## 验收
 
-在原型中分别检查首次进入、反向滚动、快速切换、取消、异步失败与减动态效果。确认触发明确、时序不拖慢操作、过渡结束后焦点和内容仍能定位。品牌滚动的章节组织见[品牌页面](landing-page.md)。
+在原型中检查首次进入、快速切换、取消、异步失败和系统动效偏好切换。有滚动联动时加测反向滚动、章节跳转和窄屏。确认操作反馈及时、收尾后焦点和内容可定位、离开再进入时只运行当前界面的动效。静态内容结构见[布局规范](layout.md)。
