@@ -150,6 +150,7 @@
 必须遵循：
 
 - 图表实例按需初始化。
+- 模块化构建时按需引入实际使用的图表、组件和渲染器。
 - 组件卸载时正确 dispose。
 - 避免重复创建 ECharts 实例。
 - 数据更新优先使用 setOption。
@@ -158,9 +159,12 @@
 - 优先使用 ResizeObserver 处理尺寸变化。
 - 必须正确清理 ResizeObserver。
 - 隐藏图表时避免无意义的持续重绘。
+- 高频刷新或减少动态效果时，按需停用图表内部动画。
 - 根据实际需求合理使用 Canvas / SVG 渲染器。
 
-### 7. GSAP 动画性能优化
+图表的数据表达与可访问性见[图表实现](components.md#图表实现)。
+
+### 7. GSAP 与 Motion 动画性能优化
 
 要求：
 
@@ -168,9 +172,8 @@
 - 尽量避免频繁修改影响布局的属性。
 - 合理使用 requestAnimationFrame。
 - 避免滚动事件中频繁执行复杂计算。
-- 使用 GSAP Context 管理组件动画。
-- Vue 组件卸载时正确清理 GSAP 动画。
-- ScrollTrigger 实例必须正确释放。
+- 需要命令式编排时，用 GSAP 的 `context()` 或 `matchMedia()` 管理动画范围。组件卸载时释放其 GSAP 动画、ScrollTrigger 实例和手动创建的 Motion 动画或订阅。
+- 按交互复杂度选择动效库。同一元素的同一属性由一处控制。
 - 限制同时运行的大量动画。
 - 支持 prefers-reduced-motion。
 - 避免滥用 will-change。
@@ -194,6 +197,7 @@
 - WebSocket。
 - ECharts 实例。
 - GSAP 动画。
+- 手动创建的 Motion 动画和订阅。
 - ScrollTrigger。
 - 未完成且已失效的异步请求。
 - 第三方组件实例。

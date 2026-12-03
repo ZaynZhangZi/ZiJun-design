@@ -1,6 +1,6 @@
 ---
 name: zijun-design-language
-description: 使用 ZiJun Design Language（ZJDL）设计、改版、实现或评审数字产品界面及设计系统，默认使用白色系，网页实现采用 Tailwind CSS 与 GSAP。也适用于企业级全栈项目的工程化、代码评审和性能优化，包含 Vue 3 与 Java Spring Boot 工程基线。
+description: 使用 ZiJun Design Language（ZJDL）设计、改版、实现或评审数字产品界面及设计系统，默认使用白色系。网页采用 Tailwind CSS，按需选择 Motion 或 GSAP 实现动效，图表使用 Apache ECharts。也适用于企业级全栈项目的工程化、代码评审和性能优化，包含 Vue 3 与 Java Spring Boot 工程基线。
 ---
 
 # ZiJun Design Language 2.0
@@ -19,11 +19,13 @@ description: 使用 ZiJun Design Language（ZJDL）设计、改版、实现或�
 
 - 明确目标用户、主要任务、内容主次、使用设备和现有约束。以目标语言的真实或代表性内容复核最长标题、边界数据与常见状态。
 - 先定页面结构和主要操作，再定色彩角色、排版、组件变体与动效。交互任务覆盖关键状态、恢复路径、键盘和触控。交付范围随任务调整，设计稿给出代表布局与状态，评审给出可定位的问题和修改建议。
-- 网页实现用 **Tailwind CSS** 管理设计令牌、布局、响应式和组件状态，并承载悬停、按压等简单过渡。用 **GSAP** 实现入退场、编排、多元素联动与有明确用途的滚动动效。实现时检查静态可用性、快速重复操作、动画清理和减少动态效果。遵循用户明确指定的技术栈及现有项目约束。
+- 网页用 **Tailwind CSS** 管理样式、响应式和简单过渡。组件入退场、状态切换与布局过渡优先考虑 **Motion**，多元素时序和有明确用途的滚动联动优先考虑 **GSAP**。按实际需求选择动效库，同一元素的同一属性由一处控制。检查静态可用性、重复操作、动画清理和减少动态效果。遵循用户明确指定的技术栈及现有项目约束。
+- 图表使用 **Apache ECharts**。按阅读任务选择图形，标明单位和统计范围，提供加载、无数据和异常状态。关键数据同时提供文字摘要或可访问明细。
 
 ## 企业级工程任务
 
 - 实现或评审企业级功能时，先检查项目结构、接口契约和已有公共能力。沿用现有技术栈和工程约定，按改动范围读取前端、后端或接口章节。新建项目选用本技能的全栈基线时，使用 Vue 3 + JavaScript 和 Java 21 + Spring Boot。
+- 新增或修改接口时同步更新 OpenAPI。接口标题、业务说明和字段说明默认使用简体中文，文档以实际接口契约为准。
 - 开发时检查改动涉及的查询、请求、渲染与资源开销。优化已有瓶颈时先测量基线，按实际设备、数据量和负载验证结果。交付时记录相关检查、构建或测试结果，以及仍需验证的项目。
 
 ## 按任务读取规范
@@ -35,9 +37,11 @@ description: 使用 ZiJun Design Language（ZJDL）设计、改版、实现或�
 | 玻璃导航、浮层、沉浸式内容上的控制 | [Liquid Glass 材质](references/liquid-glass.md) |
 | 功能图标、统一系列或状态变形 | [图标规范](references/iconography.md) |
 | 控件、表单、数据展示、空态或复杂流程 | [组件](references/components.md) |
+| 图表选型、ECharts 实现与图表可访问性 | [图表实现](references/components.md#图表实现) |
 | 页面骨架、首屏、分区、阅读与操作顺序 | [布局与内容结构](references/layout.md) |
 | 状态过渡、入退场、滚动联动或网页动效实现 | [动效与实现](references/motion.md) |
 | 跨设备设计、密度变化、长文案或触控适配 | [响应式](references/responsive.md) |
 | 设计评审或较完整设计的收尾检查 | [设计评审](references/design-review.md)，有具体问题时再读对应专题 |
 | 企业级架构、功能开发、重构、接口联调或代码评审 | [全栈工程化与代码规范](references/fullstack-engineering.md) |
+| 编写中文 API 文档、维护 springdoc 注解或导入 Apifox | [中文接口文档](references/fullstack-engineering.md#中文接口文档) |
 | 性能设计、瓶颈排查、资源管理、监控或压测验收 | [全栈性能优化规范](references/performance.md) |

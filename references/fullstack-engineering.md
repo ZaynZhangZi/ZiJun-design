@@ -11,6 +11,7 @@
 - [前端标准工程化架构](#前端标准工程化架构)
 - [Java 后端代码规范](#java-后端代码规范)
 - [前后端接口工程化规范](#前后端接口工程化规范)
+  - [中文接口文档](#中文接口文档)
 - [工程化质量与交付规范](#工程化质量与交付规范)
 - [AI 编码执行规则](#ai-编码执行规则)
 - [工程化验收原则](#工程化验收原则)
@@ -64,8 +65,9 @@
 - Axios
 - Tailwind CSS
 - Ant Design Vue（需要时使用）
-- ECharts（需要可视化时使用）
-- GSAP（需要复杂动画时使用）
+- Apache ECharts（需要图表时使用）
+- Motion for Vue（`motion-v`，按需实现组件过渡）
+- GSAP（按需编排多元素时序及滚动联动）
 
 统一使用 Vue 3 Composition API 和 `<script setup>`。
 
@@ -256,7 +258,7 @@ api/
 - 避免任意值和重复硬编码。
 - 优先使用响应式布局。
 - 避免滥用 `!important`。
-- 使用 Tailwind CSS 定义控件状态及简单过渡，用 GSAP 实现入退场、多元素时序和复杂联动。
+- 使用 Tailwind CSS 定义控件状态及简单过渡。组件状态和布局过渡优先考虑 Motion，多元素时序和滚动联动优先考虑 GSAP。同一元素的同一属性由一处控制。
 - 支持系统的减少动态效果偏好，并复核动画性能。[动效规范](motion.md)
 
 ### 工程质量
@@ -572,6 +574,65 @@ Mapper 专注数据持久化。
 - 同一种业务数据出现多种返回结构。
 - 前端猜测后端字段含义。
 - 后端随意修改接口而不考虑兼容性。
+
+### 中文接口文档
+
+OpenAPI 和 Apifox 面向读者的标题、分组、业务说明和字段说明默认使用简体中文。补写现有文档时，保持 HTTP 方法、路径、参数与 JSON 字段名、枚举值、状态码、错误码和 `operationId` 的原值。新增接口按项目命名约定提供唯一的 `operationId`。[OpenAPI 规范](https://spec.openapis.org/oas/v3.1)
+
+| 文档位置 | 写法 |
+| --- | --- |
+| `summary` | 用「动词 + 业务对象」写简短标题，例如「获取当前登录用户」「重置用户密码」。逐个核对接口都有可读的标题。 |
+| `description` | 说明接口用途、调用条件、鉴权或权限要求，以及执行结果。涉及状态变更时说明变更及其影响。 |
+| `tags` | 按业务分组，例如「认证与会话」「用户管理」。使用 Apifox 按标签导入目录时，将主分组置于 `tags` 首位。已有标签参与客户端代码生成时，先核对改名对生成代码的影响。 |
+| 参数、请求体和响应字段的 `description` | 写明业务含义，并按需说明单位、格式、时区、默认值、允许为空的条件和枚举值含义。必填、类型和取值约束同时用对应的 OpenAPI 字段表达。 |
+| `responses` 和示例 | 记录实际返回的 HTTP 状态码、业务错误码及其触发条件。请求和响应示例使用符合实际结构的虚构数据或脱敏数据。 |
+
+- 以接口实现、DTO/VO、校验规则、鉴权配置和异常映射为依据。只有截图时，先列出 HTTP 方法与路径、拟定标题、建议分组和待确认项。将未知的参数、权限、响应和错误码标记为「待确认」。
+- 由 Spring Boot + springdoc 生成 OpenAPI 时，用 `@Operation` 维护接口标题和说明，用 `@Tag` 维护分组，用 `@Parameter` 与 `@Schema` 维护参数和模型说明，用 `@ApiResponse` 说明实际响应。以生成的 OpenAPI 为准，核对注解是否生效。[springdoc 文档](https://springdoc.org/v2/)
+- 使用 Apifox 可视化导入时，在预览中核对中文标题、目录、参数说明及对应的 HTTP 方法与路径。更新已有项目时，按需选择覆盖的文档字段，保留已有 Mock、示例和目录配置。`summary` 为空时，Apifox 默认使用 `operationId` 作为接口名称。[Apifox 导入规则](https://docs.apifox.com/doc-5174534) · [Apifox 分组规则](https://docs.apifox.com/6597992m0?nav=01JHMQ9DFDQ3G5JYCPTZE4EH3J)
+
+以下为获取单条记录的示例。
+
+```yaml
+openapi: 3.1.0
+info:
+  title: 记录管理接口
+  version: '1.0.0'
+paths:
+  /api/records/{id}:
+    get:
+      tags: [记录管理]
+      summary: 获取记录详情
+      description: 按记录 ID 查询单条记录的标题。
+      operationId: getRecord
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 记录的唯一标识
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, title]
+                properties:
+                  id:
+                    type: string
+                    description: 记录的唯一标识
+                  title:
+                    type: string
+                    description: 记录标题
+              example:
+                id: rec_001
+                title: 周会纪要
+        '404':
+          description: 指定的记录不存在
+```
 
 ---
 

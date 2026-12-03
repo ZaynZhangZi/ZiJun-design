@@ -29,14 +29,16 @@
 - 视差、焦点迁移和对象局部放大可用于解释结构或过程。同一时段只安排一个主动作，正文、关键控件和焦点应保持稳定。
 - 错峰显现按阅读顺序用于短序列。图标变形、装饰动画和骨架等待各有停止条件。持续运动用于明确的进行中状态，等待结束后及时停止。
 
-## Tailwind CSS 与 GSAP 实现
+## Tailwind CSS、Motion 与 GSAP 的分工
 
 - **Tailwind CSS** 定义默认、悬停、按压、键盘焦点、选中和禁用等状态。微交互优先使用 `transition-colors` 等明确的过渡属性，并用 `motion-safe:` 启用过渡或用 `motion-reduce:transition-none` 关闭过渡。保持静态状态样式即时可用。[Tailwind CSS 过渡属性](https://tailwindcss.com/docs/transition-property)
-- **GSAP** 用于进出场、面板切换、共享元素和多元素时序。单一变化可用 tween，多阶段变化可用 `gsap.timeline()`。优先驱动 `transform` 和 `opacity`，并为同一元素的同一属性指定单一驱动方。需要布局动画时检查重排及滚动影响。
+- **Motion** 优先用于由组件状态驱动的变化，例如抽屉入退场、筛选面板展开、列表重排或共享元素过渡。Vue 3 选用 Motion for Vue（`motion-v`），按需使用 `AnimatePresence` 管理退场，以及 `layout` 或 `layoutId` 表达布局变化。[Motion for Vue 退场](https://motion.dev/docs/vue-animate-presence) · [布局动画](https://motion.dev/docs/vue-layout-animations)
+- **GSAP** 优先用于需要明确时序的多元素编排、可中断或反向的分段动画，以及有明确用途的滚动联动。单一变化可用 tween，多阶段场景可用 `gsap.timeline()`。[GSAP 时间线](https://gsap.com/docs/v3/GSAP/Timeline/)
 - 有明确用途时用 GSAP 的 `ScrollTrigger` 做滚动触发或联动。配置明确起止点，保留自然滚动和章节定位，并检查反向滚动、短视窗与窄屏。固定舞台或视差在减少动态效果时采用正常文档流中的静态布局。[GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/)
-- 页面离开、组件卸载或条件变化时，清理对应的 tween、时间线、滚动触发器和监听。快速切换时从当前画面接续到最新状态。业务状态、键盘焦点和关键信息按交互时机更新，无需等待动画回调。[GSAP 媒体条件与清理](https://gsap.com/docs/v3/GSAP/gsap.matchMedia%28%29/)
+- 优先复用现有依赖。一个交互通常由一套工具负责，同一元素的同一属性始终由一处控制。优先用 `transform` 和 `opacity` 表达位移和淡入淡出，涉及布局时复核重排与滚动。只有当动画能明确交代变化时才加进场或滚动效果。
+- 快速切换时将过渡接续到最新状态，业务状态、焦点和关键信息按交互时机更新。组件卸载或条件变化时，清理其负责的动画、滚动触发器和监听。[GSAP 媒体条件与清理](https://gsap.com/docs/v3/GSAP/gsap.matchMedia%28%29/)
 
-下面用 Tailwind CSS 提供按钮的颜色反馈，用 GSAP 对已打开的面板做短位移。面板基础样式可见。将面板插入后调用 `mountPanelMotion(panel)`，在面板移除时调用返回的清理函数。
+下面是已有 GSAP 的界面示例。按钮用 Tailwind CSS 提供颜色反馈，面板用 GSAP 做短位移。面板基础样式可见。将面板插入后调用 `mountPanelMotion(panel)`，在面板移除时调用返回的清理函数。
 
 ```html
 <button
@@ -64,6 +66,8 @@ export function mountPanelMotion(panel) {
 ## 减少动态效果
 
 读取 `prefers-reduced-motion`。减少动态效果时，使用即时切换或轻微淡入，并保留同等信息、状态提示、操作和焦点路径。停用大位移、视差、弹跳和缩放，滚动场景回到完整的静态内容。基础布局与关键控件在动效初始化之前即可阅读和使用。
+
+Vue 中使用 Motion 时，可通过 `<MotionConfig reducedMotion="user">` 统一尊重系统偏好，用 `useReducedMotion` 处理仍需缩短或停用的淡入、循环和自定义动效。[MotionConfig](https://motion.dev/docs/vue-motion-config) · [减少动态效果](https://motion.dev/docs/vue-use-reduced-motion)
 
 ## 验收
 
