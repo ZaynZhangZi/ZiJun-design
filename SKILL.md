@@ -16,7 +16,8 @@ description: 使用 ZiJun Design Language（ZJDL）设计、改版、实现或�
 ## 接到任务后
 
 - 从需求和现有项目确认受众、主要任务、内容与设备。优先采用用户指定的视觉方向。局部修改沿用现有界面、组件、令牌和已有的 `PRODUCT.md`、`DESIGN.md`。
-- 方向未定时，按页面任务选择布局和密度，结合品牌、素材与环境确定页面底色、内容面和强调色。缺少明确色彩线索时，按配色规范比较不同色系或中性基底，选出适合内容和使用场景的一套。把选定的色调落实到首屏、主要交互和关键状态。[布局与内容结构](references/layout.md) · [项目 UI 风格与配色](references/project-style.md#自动选择设计方向)
+- 新建有界面的项目、重构 UI 或整体调整色调时，默认先用同一份代表内容给用户 3 套可选方案，按用户要求调整数量。收到选择后再实施。当次明确要求跳过选方案或已选定方案时，按当次指示推进。[提供方案并等待选择](references/project-style.md#提供方案并等待选择)
+- 方向未定时，按页面任务拟定布局和密度，结合品牌、素材与环境确定页面底色、内容面和强调色。缺少明确色彩线索时，按配色规范比较不同色系或中性基底。方案确认后，把选定的方向落实到首屏、主要交互和关键状态。[布局与内容结构](references/layout.md) · [拟定设计方向](references/project-style.md#拟定设计方向)
 - 整页由卡片组成时，页面固定在可用视口内，滚动只发生在内容超出的卡片内部。[卡片页面的滚动](references/layout.md#卡片页面的滚动)
 - 实现时优先沿用用户指定或项目已有的技术栈。新建网页且样式方案未定时，默认用 **Tailwind CSS**。需要新增图表库且方案未定时，默认用 **Apache ECharts**。用现有能力实现简单过渡，按需选用 **Motion** 做组件过渡、**GSAP** 做多元素时序或滚动联动。[图表实现](references/components.md#图表实现) · [动效规范](references/motion.md)
 - 网页实现和视觉改版交付前，在浏览器用代表性内容复核目标桌面和窄屏。评审注明已查看的尺寸与状态，给出可定位的问题和修改建议。[浏览器复核](references/design-review.md#浏览器复核)
@@ -26,6 +27,7 @@ description: 使用 ZiJun Design Language（ZJDL）设计、改版、实现或�
 | 当前任务 | 参考规范 |
 | --- | --- |
 | 设计取舍、流程自主性、权限说明或 Apple 平台适配 | [Apple 设计原则与应用](references/design-principles.md) |
+| 由项目主色扩展候选配色 | [从主色生成候选色板](references/project-style.md#从主色生成候选色板) |
 | 设计令牌、设计系统、色彩或排版细化 | [视觉基础](references/visual-foundations.md)和[字体与排版](references/typography.md) |
 | 玻璃导航、浮层、沉浸式内容上的控制 | [Liquid Glass 材质](references/liquid-glass.md) |
 | 功能图标、统一系列或状态变形 | [图标规范](references/iconography.md) |
