@@ -31,7 +31,7 @@
 
 ## Tailwind CSS、Motion 与 GSAP 的分工
 
-- **Tailwind CSS** 定义默认、悬停、按压、键盘焦点、选中和禁用等状态。微交互优先使用 `transition-colors` 等明确的过渡属性，并用 `motion-safe:` 启用过渡或用 `motion-reduce:transition-none` 关闭过渡。保持静态状态样式即时可用。[Tailwind CSS 过渡属性](https://tailwindcss.com/docs/transition-property)
+- 用项目现有的样式方案实现默认、悬停、按压、键盘焦点、选中和禁用等状态。采用 **Tailwind CSS** 时，微交互优先用 `transition-colors` 等明确的过渡属性，并用 `motion-safe:` 启用过渡或用 `motion-reduce:transition-none` 关闭过渡。保持静态状态即时可用。[Tailwind CSS 过渡属性](https://tailwindcss.com/docs/transition-property)
 - **Motion** 优先用于由组件状态驱动的变化，例如抽屉入退场、筛选面板展开、列表重排或共享元素过渡。Vue 3 选用 Motion for Vue（`motion-v`），按需使用 `AnimatePresence` 管理退场，以及 `layout` 或 `layoutId` 表达布局变化。[Motion for Vue 退场](https://motion.dev/docs/vue-animate-presence) · [布局动画](https://motion.dev/docs/vue-layout-animations)
 - **GSAP** 优先用于需要明确时序的多元素编排、可中断或反向的分段动画，以及有明确用途的滚动联动。单一变化可用 tween，多阶段场景可用 `gsap.timeline()`。[GSAP 时间线](https://gsap.com/docs/v3/GSAP/Timeline/)
 - 有明确用途时用 GSAP 的 `ScrollTrigger` 做滚动触发或联动。配置明确起止点，保留自然滚动和章节定位，并检查反向滚动、短视窗与窄屏。固定舞台或视差在减少动态效果时采用正常文档流中的静态布局。[GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/)

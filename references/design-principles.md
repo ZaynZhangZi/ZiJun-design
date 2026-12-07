@@ -14,3 +14,9 @@ Apple 在《人机界面指南》中用八项原则帮助设计者权衡决策�
 | 愉悦感 | 在对用户有意义的时刻给出得体反馈。上传完成时直接呈现文件名和可执行的下一步，配合短促反馈传达完成，用户可以立即继续。 |
 
 评审时，从一条真实任务出发，试走正常完成、返回或取消、失败与恢复。涉及权限或共享时，再查看授予、拒绝和信息可见范围。按项目实际支持的尺寸及输入方式复核。[设计评审](design-review.md)
+
+## Apple 平台资源
+
+设计 Apple 原生界面时，按目标平台查阅 HIG 与官方 Figma UI Kit。功能图标可按需参考 SF Symbols，App 图标可按需使用 Icon Composer。[Apple 人机界面指南](https://developer.apple.com/cn/design/human-interface-guidelines/) · [Apple Design Resources](https://developer.apple.com/design/resources/)
+
+涉及小组件、实时活动或 App 快捷指令时，查阅对应的系统体验专题。[Apple HIG · 系统体验](https://developer.apple.com/design/human-interface-guidelines/system-experiences)

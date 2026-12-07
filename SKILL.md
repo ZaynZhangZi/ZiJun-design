@@ -1,11 +1,9 @@
 ---
 name: zijun-design-language
-description: 使用 ZiJun Design Language（ZJDL）设计、改版、实现或评审数字界面与设计系统。用户未指定视觉方向时，根据项目目标、受众、内容、设备和页面任务自动选择 UI 布局、信息密度、配色和动效，适用于网站、应用、工具和产品内页面。也提供 Vue 3 与 Java Spring Boot 全栈工程、代码评审及性能优化规范。
+description: 使用 ZiJun Design Language（ZJDL）设计、改版、实现或评审网站、应用界面和设计系统。用户未指定视觉方向时，根据页面任务、受众、内容和设备选择布局、密度、配色与动效。
 ---
 
 # ZiJun Design Language 2.0
-
-根据每个项目的目标、受众、内容和使用环境确定视觉方向。项目主题提供共同的视觉语言，页面按实际任务选择布局、信息密度和局部色调。
 
 ## 核心原则
 
@@ -17,34 +15,28 @@ description: 使用 ZiJun Design Language（ZJDL）设计、改版、实现或�
 
 ## 接到任务后
 
-- 先从需求与现有项目中确认受众、主要任务、内容与使用环境。有明确视觉要求时直接采用。现有项目检查界面、令牌、组件和已有的 `PRODUCT.md`、`DESIGN.md`，局部修改沿用现有视觉语言。
-- 用[项目 UI 风格与配色](references/project-style.md)自动确定视觉方向。按页面任务选 UI 结构与密度，再结合品牌、实际内容和环境选明暗、色彩、字形、素材和动效。需求只给项目简介时，从主要任务推断合理、可调整的方向，并按交付范围直接落实。
-- 用真实或代表性的内容和操作验证方向，再细化色彩令牌、排版与组件状态。同一项目的不同页面可以有各自的布局和局部色调，共用适用的基础控件和状态语义。设计稿给出代表布局与状态，评审给出可定位的问题和修改建议。
-- 网页用 **Tailwind CSS** 管理样式、响应式和简单过渡。组件入退场、状态切换与布局过渡优先考虑 **Motion**，多元素时序和有明确用途的滚动联动优先考虑 **GSAP**。按实际需求选择动效库，同一元素的同一属性由一处控制。检查静态可用性、重复操作、动画清理和减少动态效果。遵循用户明确指定的技术栈及现有项目约束。
-- 图表使用 **Apache ECharts**。按阅读任务选择图形，标明单位和统计范围，提供加载、无数据和异常状态。关键数据同时提供文字摘要或可访问明细。
-- 网页实现和视觉改版交付前，在浏览器用代表性数据复核目标桌面和窄屏尺寸，并检查对齐、表面层次和动效。评审结论注明已查看的尺寸与状态。[浏览器复核](references/design-review.md#浏览器复核)
-
-## 企业级工程任务
-
-- 实现或评审企业级功能时，先检查项目结构、接口契约和已有公共能力。沿用现有技术栈和工程约定，按改动范围读取前端、后端或接口章节。新建项目选用本技能的全栈基线时，使用 Vue 3 + JavaScript 和 Java 21 + Spring Boot。
-- 新增或修改接口时同步更新 OpenAPI。接口标题、业务说明和字段说明默认使用简体中文，文档以实际接口契约为准。
-- 开发时检查改动涉及的查询、请求、渲染与资源开销。优化已有瓶颈时先测量基线，按实际设备、数据量和负载验证结果。交付时记录相关检查、构建或测试结果，以及仍需验证的项目。
+- 从需求和现有项目确认受众、主要任务、内容与设备。优先采用用户指定的视觉方向。局部修改沿用现有界面、组件、令牌和已有的 `PRODUCT.md`、`DESIGN.md`。
+- 方向未定时，按页面任务选择布局和密度，结合品牌、素材与环境确定页面底色、内容面和强调色。缺少色彩线索时，用同一份代表内容试两种色调，至少一组采用带冷暖倾向的表面和非蓝色强调色。选定后把色调落实到首屏、主要交互和关键状态。[布局与内容结构](references/layout.md) · [项目 UI 风格与配色](references/project-style.md)
+- 实现时优先沿用用户指定或项目已有的技术栈。新建网页且样式方案未定时，默认用 **Tailwind CSS**。需要新增图表库且方案未定时，默认用 **Apache ECharts**。用现有能力实现简单过渡，按需选用 **Motion** 做组件过渡、**GSAP** 做多元素时序或滚动联动。[图表实现](references/components.md#图表实现) · [动效规范](references/motion.md)
+- 网页实现和视觉改版交付前，在浏览器用代表性内容复核目标桌面和窄屏。评审注明已查看的尺寸与状态，给出可定位的问题和修改建议。[浏览器复核](references/design-review.md#浏览器复核)
 
 ## 按任务读取规范
 
 | 当前任务 | 参考规范 |
 | --- | --- |
-| 设计取舍、流程自主性、权限说明或体验细节 | [Apple 设计原则与应用](references/design-principles.md) |
-| 新项目、新页面、视觉改版、自动选择风格与配色 | [项目 UI 风格与配色](references/project-style.md) |
+| 设计取舍、流程自主性、权限说明或 Apple 平台适配 | [Apple 设计原则与应用](references/design-principles.md) |
 | 设计令牌、设计系统、色彩或排版细化 | [视觉基础](references/visual-foundations.md)和[字体与排版](references/typography.md) |
 | 玻璃导航、浮层、沉浸式内容上的控制 | [Liquid Glass 材质](references/liquid-glass.md) |
 | 功能图标、统一系列或状态变形 | [图标规范](references/iconography.md) |
-| 控件、表单、数据展示、空态或复杂流程 | [组件](references/components.md) |
-| 图表选型、ECharts 实现与图表可访问性 | [图表实现](references/components.md#图表实现) |
-| 页面骨架、首屏、分区、阅读与操作顺序 | [布局与内容结构](references/layout.md) |
-| 状态过渡、入退场、滚动联动或网页动效实现 | [动效与实现](references/motion.md) |
+| 控件、表单、数据展示、空态或复杂流程 | [按任务选组件](references/components.md#按任务选组件) |
+| 操作确认、撤销与界面文案 | [确认与撤销](references/components.md#确认与撤销) · [界面文案](references/components.md#界面文案) |
 | 跨设备设计、密度变化、长文案或触控适配 | [响应式](references/responsive.md) |
 | 设计评审或较完整设计的收尾检查 | [设计评审](references/design-review.md)，有具体问题时再读对应专题 |
-| 企业级架构、功能开发、重构、接口联调或代码评审 | [全栈工程化与代码规范](references/fullstack-engineering.md) |
-| 编写中文 API 文档、维护 springdoc 注解或导入 Apifox | [中文接口文档](references/fullstack-engineering.md#中文接口文档) |
-| 性能设计、瓶颈排查、资源管理、监控或压测验收 | [全栈性能优化规范](references/performance.md) |
+
+## 工程专题
+
+任务明确涉及 Vue 工程结构、Java 后端、接口契约或全栈性能时，沿用项目约定，按改动选读相应章节。新项目选用本技能的全栈基线时，采用 Vue 3 + JavaScript 和 Java 21 + Spring Boot。
+
+- [Vue 前端工程](references/fullstack-engineering.md#前端标准工程化架构) · [Java 后端工程](references/fullstack-engineering.md#java-后端代码规范)
+- [接口契约](references/fullstack-engineering.md#前后端接口工程化规范) · [中文 OpenAPI 与 Apifox](references/fullstack-engineering.md#中文接口文档)
+- [性能排查与实测验收](references/performance.md#目录) · [工程交付检查](references/fullstack-engineering.md#交付检查)
