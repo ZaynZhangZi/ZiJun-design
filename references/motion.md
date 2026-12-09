@@ -29,48 +29,23 @@
 - 视差、焦点迁移和对象局部放大可用于解释结构或过程。同一时段只安排一个主动作，正文、关键控件和焦点应保持稳定。
 - 错峰显现按阅读顺序用于短序列。图标变形、装饰动画和骨架等待各有停止条件。持续运动用于明确的进行中状态，等待结束后及时停止。
 
-## Tailwind CSS、Motion 与 GSAP 的分工
+## 动效实现
 
-- 用项目现有的样式方案实现默认、悬停、按压、键盘焦点、选中和禁用等状态。采用 **Tailwind CSS** 时，微交互优先用 `transition-colors` 等明确的过渡属性，并用 `motion-safe:` 启用过渡或用 `motion-reduce:transition-none` 关闭过渡。保持静态状态即时可用。[Tailwind CSS 过渡属性](https://tailwindcss.com/docs/transition-property)
-- **Motion** 优先用于由组件状态驱动的变化，例如抽屉入退场、筛选面板展开、列表重排或共享元素过渡。Vue 3 选用 Motion for Vue（`motion-v`），按需使用 `AnimatePresence` 管理退场，以及 `layout` 或 `layoutId` 表达布局变化。[Motion for Vue 退场](https://motion.dev/docs/vue-animate-presence) · [布局动画](https://motion.dev/docs/vue-layout-animations)
-- **GSAP** 优先用于需要明确时序的多元素编排、可中断或反向的分段动画，以及有明确用途的滚动联动。单一变化可用 tween，多阶段场景可用 `gsap.timeline()`。[GSAP 时间线](https://gsap.com/docs/v3/GSAP/Timeline/)
-- 有明确用途时用 GSAP 的 `ScrollTrigger` 做滚动触发或联动。配置明确起止点，保留自然滚动和章节定位，并检查反向滚动、短视窗与窄屏。固定舞台或视差在减少动态效果时采用正常文档流中的静态布局。[GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/)
-- 优先复用现有依赖。一个交互通常由一套工具负责，同一元素的同一属性始终由一处控制。优先用 `transform` 和 `opacity` 表达位移和淡入淡出，涉及布局时复核重排与滚动。只有当动画能明确交代变化时才加进场或滚动效果。
-- 快速切换时将过渡接续到最新状态，业务状态、焦点和关键信息按交互时机更新。组件卸载或条件变化时，清理其负责的动画、滚动触发器和监听。[GSAP 媒体条件与清理](https://gsap.com/docs/v3/GSAP/gsap.matchMedia%28%29/)
-
-下面是已有 GSAP 的界面示例。按钮用 Tailwind CSS 提供颜色反馈，面板用 GSAP 做短位移。面板基础样式可见。将面板插入后调用 `mountPanelMotion(panel)`，在面板移除时调用返回的清理函数。
-
-```html
-<button
-  type="button"
-  class="rounded-xl bg-[var(--zj-surface)] px-4 py-2 text-[color:var(--zj-text)] hover:bg-[var(--zj-surface-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--zj-focus)] motion-safe:transition-colors motion-safe:duration-150"
->
-  查看详情
-</button>
-```
-
-```js
-import { gsap } from "gsap"
-
-export function mountPanelMotion(panel) {
-  const media = gsap.matchMedia()
-
-  media.add("(prefers-reduced-motion: no-preference)", () => {
-    gsap.from(panel, { y: 8, duration: 0.24, ease: "power2.out" })
-  })
-
-  return () => media.revert()
-}
-```
+- 新建界面或改动交互时，先确定要实现的反馈和过渡，再随界面交付。改版时保留仍适用的 **Motion** 与 **GSAP** 动效及其状态行为，沿用已接入的版本和组件。新动效按以下分工选型，复用项目已有入口。确有能力缺口时按[复用决策](engineering-principles.md#复用决策)补足。
+- **Motion** 用于由组件状态和布局驱动的变化，例如抽屉入退场、列表重排和共享元素。React 项目可沿用 `AnimatePresence` 处理退场，使用 `layout` 或 `layoutId` 实现相应布局过渡。[Motion 退场动画](https://motion.dev/docs/react-animate-presence) · [Motion 布局动画](https://motion.dev/docs/react-layout-animations)
+- **GSAP** 用于多元素时序、可中断或反向的分段编排和有明确用途的滚动联动。用 `gsap.timeline()` 管理时序，按需用 `ScrollTrigger` 绑定滚动。明确起止、反向和中断行为，保留自然滚动、章节定位与窄屏可用性。[GSAP Timeline](https://gsap.com/docs/v3/GSAP/Timeline/) · [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/)
+- 悬停、按压和简单样式变化可由现有样式方案处理，为过渡指定实际变化的属性。Motion 与 GSAP 在同一界面配合时，按组件、场景或属性划分控制范围。
+- 同一元素的同一属性由一处控制。优先用 `transform` 和 `opacity` 表达位移和淡入淡出，涉及布局时复核重排与滚动。用静态内容承接固定舞台、视差等效果的替代状态。
+- 快速切换时将过渡接续到最新状态。业务状态、焦点和关键信息按交互时机更新，组件移除或条件变化时释放对应动画、滚动订阅和监听。
 
 ## 减少动态效果
 
 读取 `prefers-reduced-motion`。减少动态效果时，使用即时切换或轻微淡入，并保留同等信息、状态提示、操作和焦点路径。停用大位移、视差、弹跳和缩放，滚动场景回到完整的静态内容。基础布局与关键控件在动效初始化之前即可阅读和使用。
 
-Vue 中使用 Motion 时，可通过 `<MotionConfig reducedMotion="user">` 统一尊重系统偏好，用 `useReducedMotion` 处理仍需缩短或停用的淡入、循环和自定义动效。[MotionConfig](https://motion.dev/docs/vue-motion-config) · [减少动态效果](https://motion.dev/docs/vue-use-reduced-motion)
+Motion for React 可通过 `MotionConfig` 读取用户偏好，对特殊过渡可用 `useReducedMotion` 调整。GSAP 可用 `gsap.matchMedia()` 按偏好和设备条件选择动效，并在离开界面时回收对应动画和滚动触发器。[Motion 无障碍](https://motion.dev/docs/react-accessibility) · [GSAP 媒体条件与清理](https://gsap.com/docs/v3/GSAP/gsap.matchMedia%28%29/)
 
 ## 验收
 
-在原型中检查首次进入、快速切换、取消、异步失败和系统动效偏好切换。有滚动联动时加测反向滚动、章节跳转和窄屏。确认操作反馈及时、收尾后焦点和内容可定位、离开再进入时只运行当前界面的动效。静态内容结构见[布局规范](layout.md)。
+在实际页面或可运行原型中检查受影响的操作反馈、Motion 过渡与 GSAP 编排，确认对应动效已实现，改版保留了仍在使用的动效。按交互检查首次进入、快速切换、取消、异步失败和系统动效偏好切换。有滚动联动时加测反向滚动、章节跳转和窄屏。确认操作反馈及时、收尾后焦点和内容可定位、离开再进入时只运行当前界面的动效。静态内容结构见[布局规范](layout.md)。
 
 涉及长列表、图表或多层模糊时，在目标设备上复核动效期间的交互响应和内存占用。测量与验收要求见[全栈性能优化规范](performance.md)。
